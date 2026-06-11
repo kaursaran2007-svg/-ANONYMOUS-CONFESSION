@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💌 Anonymous Confessions</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #c2607a;
+    --blush: #f0b8c8;
+    --deep: #7a2d45;
+    --soft: #fce8ef;
+    --cream: #fff8fa;
+    --muted: #d48fa4;
+    --text: #4a2030;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated floating hearts background */
+  .bg-hearts {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .floating-heart {
+    position: absolute;
+    font-size: 18px;
+    opacity: 0;
+    animation: floatUp 8s infinite ease-in;
+    color: #e8a0b0;
+  }
+
+  @keyframes floatUp {
+    0%   { opacity: 0; transform: translateY(100vh) scale(0.5); }
+    10%  { opacity: 0.4; }
+    90%  { opacity: 0.15; }
+    100% { opacity: 0; transform: translateY(-10vh) scale(1.2) rotate(20deg); }
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 40px 20px 60px;
+  }
+
+  /* Hero */
+  .hero {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .envelope-anim {
+    font-size: 56px;
+    display: block;
+    margin-bottom: 12px;
+    animation: bounce 2.5s ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    color: var(--deep);
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .hero h1 em {
+    color: var(--rose);
+    font-style: italic;
+  }
+
+  .hero p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 340px;
+    margin: 0 auto;
+  }
+
+  .pill-badge {
+    display: inline-block;
+    background: var(--soft);
+    border: 1px solid var(--blush);
+    color: var(--rose);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 16px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+
+  /* Card */
+  .card {
+    background: white;
+    border-radius: 24px;
+    padding: 32px 28px;
+    box-shadow: 0 8px 40px rgba(194, 96, 122, 0.12), 0 2px 8px rgba(194,96,122,0.06);
+    border: 1px solid #f5d5de;
+  }
+
+  /* Form fields */
+  .field {
+    margin-bottom: 22px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--rose);
+    margin-bottom: 8px;
+  }
+
+  .field input,
+  .field textarea,
+  .field select {
+    width: 100%;
+    background: var(--soft);
+    border: 1.5px solid transparent;
+    border-radius: 12px;
+    padding: 13px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    resize: none;
+  }
+
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: #cba0b0;
+  }
+
+  .field input:focus,
+  .field textarea:focus,
+  .field select:focus {
+    border-color: var(--blush);
+    box-shadow: 0 0 0 4px rgba(194,96,122,0.08);
+    background: white;
+  }
+
+  .field textarea {
+    min-height: 130px;
+    line-height: 1.6;
+  }
+
+  /* Consent */
+  .consent-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .consent-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--soft);
+    border: 1.5px solid transparent;
+    border-radius: 12px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .consent-option input[type="radio"] {
+    accent-color: var(--rose);
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+  }
+
+  .consent-option:has(input:checked) {
+    border-color: var(--blush);
+    background: white;
+  }
+
+  /* Submit button */
+  .submit-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #c2607a, #a8485f);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
+    margin-top: 8px;
+    box-shadow: 0 4px 20px rgba(194,96,122,0.35);
+  }
+
+  .submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(194,96,122,0.4);
+  }
+
+  .submit-btn:active {
+    transform: translateY(0);
+  }
+
+  /* Warning note */
+  .note {
+    margin-top: 16px;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  /* Divider */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 22px 0;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #f0d0da;
+  }
+  .divider span {
+    font-size: 16px;
+    color: var(--blush);
+  }
+
+  /* Success state */
+  .success {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .success .big-emoji { font-size: 60px; margin-bottom: 16px; display: block; }
+  .success h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    color: var(--deep);
+    margin-bottom: 8px;
+  }
+  .success p { font-size: 14px; color: var(--muted); line-height: 1.7; }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    margin-top: 32px;
+    font-size: 12px;
+    color: #d4a0b0;
+    letter-spacing: 1px;
+  }
+
+  @media (max-width: 480px) {
+    .hero h1 { font-size: 26px; }
+    .card { padding: 24px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating hearts background -->
+<div class="bg-hearts" id="bgHearts"></div>
+
+<div class="wrapper">
+
+  <!-- Hero -->
+  <div class="hero">
+    <span class="envelope-anim">💌</span>
+    <div class="pill-badge">100% Anonymous</div>
+    <h1>Tell us your <em>secret</em><br>we're listening</h1>
+    <p style="margin-top:10px">No names. No judgment. Just your heart speaking freely. 🫧</p>
+  </div>
+
+  <!-- Form Card -->
+  <div class="card" id="formCard">
+    <div class="field">
+      <label>Crush's Initials</label>
+      <input type="text" id="initials" placeholder="e.g. A.K., R, S.P. (optional)" maxlength="10">
+    </div>
+
+    <div class="field">
+      <label>College / School / City *</label>
+      <input type="text" id="location" placeholder="e.g. DU, Mumbai, St. Xavier's..." required>
+    </div>
+
+    <div class="divider"><span>💭</span></div>
+
+    <div class="field">
+      <label>Your Confession *</label>
+      <textarea id="confession" placeholder="Say what your heart has been holding for too long... we're here 🤍" required></textarea>
+    </div>
+
+    <div class="field">
+      <label>Can we post this? *</label>
+      <div class="consent-group">
+        <label class="consent-option">
+          <input type="radio" name="consent" value="yes">
+          ✅ Yes, post it anonymously
+        </label>
+        <label class="consent-option">
+          <input type="radio" name="consent" value="no">
+          🔒 No, just wanted to confess
+        </label>
+      </div>
+    </div>
+
+    <button class="submit-btn" onclick="submitForm()">
+      Send my confession 💌
+    </button>
+
+    <p class="note">
+      ⚠️ Please don't include phone numbers, Instagram IDs or personal info.<br>
+      Your identity stays completely anonymous.
+    </p>
+  </div>
+
+  <!-- Success -->
+  <div class="card success" id="successCard">
+    <span class="big-emoji">🫧</span>
+    <h2>Confession received</h2>
+    <p>Your heart has been heard. 🤍<br>
+    Thank you for trusting us with your feelings.<br><br>
+    <em style="color:var(--rose)">— Anonymous Confessions</em></p>
+  </div>
+
+  <div class="footer">made with 💗 · anonymous confessions</div>
+
+</div>
+
+<script>
+  // Generate floating hearts
+  const container = document.getElementById('bgHearts');
+  const heartChars = ['♡', '💗', '🩷', '♥', '💕'];
+  for (let i = 0; i < 18; i++) {
+    const h = document.createElement('span');
+    h.className = 'floating-heart';
+    h.textContent = heartChars[Math.floor(Math.random() * heartChars.length)];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.animationDelay = (Math.random() * 8) + 's';
+    h.style.animationDuration = (6 + Math.random() * 6) + 's';
+    h.style.fontSize = (12 + Math.random() * 16) + 'px';
+    container.appendChild(h);
+  }
+
+  function submitForm() {
+    const location = document.getElementById('location').value.trim();
+    const confession = document.getElementById('confession').value.trim();
+    const consent = document.querySelector('input[name="consent"]:checked');
+
+    if (!location) { alert('Please enter your college / school / city 🌸'); return; }
+    if (!confession) { alert('Please write your confession 💭'); return; }
+    if (!consent) { alert('Please select a consent option 🩷'); return; }
+
+    // Show success
+    document.getElementById('formCard').style.display = 'none';
+    const s = document.getElementById('successCard');
+    s.style.display = 'block';
+    s.style.animation = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>
